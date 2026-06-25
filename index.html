@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Lockers</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<img src="logo.png" alt="logo" width="300px">
+<h1>Registro de Lockers</h1>
+
+<form id="formulario">
+
+    <label>Nombre:</label><br>
+    <input type="text" id="nombre" required>
+    <br><br>
+
+    <label>Apellido:</label><br>
+    <input type="text" id="apellido" required>
+    <br><br>
+
+    <label>Código:</label><br>
+    <input type="text" id="codigo" required>
+    <br><br>
+
+    <label>Locker:</label><br>
+    <input type="number" id="locker" required>
+    <br><br>
+
+    <label>Área:</label><br>
+    <select id="area" required>
+        <option value="">Seleccione un área</option>
+        <option value="H1">H1</option>
+        <option value="H2">H2</option>
+        <option value="H3">H3</option>
+        <option value="H4">H4</option>
+        <option value="LXE">LXE</option>
+        <option value="EX">EX</option>
+        <option value="ALI">ALI</option>
+        <option value="LAV">LAV</option>
+        <option value="PIL">PIL</option>
+        <option value="MANT">MANT</option>
+        <option value="REC">REC</option>
+    </select>
+
+    <br><br>
+
+    <label>Firma:</label><br>
+
+    <canvas id="lienzo" width="400" height="150"></canvas>
+
+    <br><br>
+
+    <button type="button" onclick="limpiarFirma()">
+        Limpiar firma
+    </button>
+
+    <button type="submit">
+        Guardar
+    </button>
+
+</form>
+
+<hr>
+<label>Filtrar por área:</label>
+
+<select id="filtroArea">
+    <option value="">Todas las áreas</option>
+        <option value="H1">H1</option>
+        <option value="H2">H2</option>
+        <option value="H3">H3</option>
+        <option value="H4">H4</option>
+        <option value="LXE">LXE</option>
+        <option value="EX">EX</option>
+        <option value="ALI">ALI</option>
+        <option value="LAV">LAV</option>
+        <option value="PIL">PIL</option>
+        <option value="MANT">MANT</option>
+        <option value="REC">REC</option>
+</select>
+
+<button type="button" onclick="mostrarDatos()">
+    Filtrar
+</button>
+
+<button type="button" onclick="limpiarFiltro()">
+    Mostrar Todos
+</button>
+
+<br><br>
+<h2>Registros</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Código</th>
+            <th>Locker</th>
+            <th>Área</th>
+            <th>Firma</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody id="tablaDatos"></tbody>
+</table>
+
+<script>
+
+const canvas = document.getElementById("lienzo");
+const ctx = canvas.getContext("2d");
+
+let dibujando = false;
+
+ctx.lineWidth = 2;
+ctx.lineCap = "round";
+
+canvas.addEventListener("pointerdown", (e) => {
+    dibujando = true;
+    ctx.beginPath();
+    ctx.moveTo(e.offsetX, e.offsetY);
+});
+
+canvas.addEventListener("pointermove", (e) => {
+
+    if(!dibujando) return;
+
+    ctx.lineTo(e.offsetX, e.offsetY);
+    ctx.stroke();
+});
+
+canvas.addEventListener("pointerup", () => {
+    dibujando = false;
+});
+
+canvas.addEventListener("pointerleave", () => {
+    dibujando = false;
+});
+
+
+
+function limpiarFirma(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+document.getElementById("formulario")
+.addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    const registro = {
+
+        nombre: document.getElementById("nombre").value,
+        apellido: document.getElementById("apellido").value,
+        codigo: document.getElementById("codigo").value,
+        locker: document.getElementById("locker").value,
+        area: document.getElementById("area").value,
+
+        firma: canvas.toDataURL("image/png")
+    };
+
+    let datos =
+        JSON.parse(localStorage.getItem("lockers"))
+        || [];
+
+    datos.push(registro);
+
+    localStorage.setItem(
+        "lockers",
+        JSON.stringify(datos)
+    );
+
+   function mostrarDatos(){
+
+    const tabla =
+        document.getElementById("tablaDatos");
+
+    tabla.innerHTML = "";
+
+    const filtro =
+        document.getElementById("filtroArea").value;
+
+    const datos =
+        JSON.parse(localStorage.getItem("lockers"))
+        || [];
+
+    datos.forEach((fila, indice) => {
+
+        if(filtro !== "" && fila.area !== filtro){
+            return;
+        }
+
+        tabla.innerHTML += `
+            <tr>
+                <td>${fila.nombre}</td>
+                <td>${fila.apellido}</td>
+                <td>${fila.codigo}</td>
+                <td>${fila.locker}</td>
+                <td>${fila.area}</td>
+                <td>
+                    <img src="${fila.firma}" width="120">
+                </td>
+                <td>
+                    <button onclick="editarRegistro(${indice})">
+                        Editar
+                    </button>
+<br><br>
+                    <button onclick="eliminarRegistro(${indice})">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+    this.reset();
+
+    limpiarFirma();
+});
+
+function mostrarDatos(){
+
+    const tabla =
+        document.getElementById("tablaDatos");
+
+    tabla.innerHTML = "";
+}
+
+    function mostrarDatos(){
+
+    const tabla =
+        document.getElementById("tablaDatos");
+
+    tabla.innerHTML = "";
+
+    const filtro =
+        document.getElementById("filtroArea").value;
+
+    const datos =
+        JSON.parse(localStorage.getItem("lockers"))
+        || [];
+
+    datos.forEach((fila, indice) => {
+
+        if(filtro !== "" && fila.area !== filtro){
+            return;
+        }
+
+        tabla.innerHTML += `
+            <tr>
+                <td>${fila.nombre}</td>
+                <td>${fila.apellido}</td>
+                <td>${fila.codigo}</td>
+                <td>${fila.locker}</td>
+                <td>${fila.area}</td>
+                <td>
+                    <img src="${fila.firma}" width="120">
+                </td>
+                <td>
+                    <button onclick="editarRegistro(${indice})">
+                        Editar
+                    </button>
+
+                    <button onclick="eliminarRegistro(${indice})">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function eliminarRegistro(indice){
+
+    if(confirm("¿Desea eliminar este registro?")){
+
+        let datos =
+            JSON.parse(localStorage.getItem("lockers"))
+            || [];
+
+        datos.splice(indice, 1);
+
+        localStorage.setItem(
+            "lockers",
+            JSON.stringify(datos)
+        );
+
+        mostrarDatos();
+    }
+}
+
+function editarRegistro(indice){
+
+    let datos =
+        JSON.parse(localStorage.getItem("lockers"))
+        || [];
+
+    let registro = datos[indice];
+
+    document.getElementById("nombre").value =
+        registro.nombre;
+
+    document.getElementById("apellido").value =
+        registro.apellido;
+
+    document.getElementById("codigo").value =
+        registro.codigo;
+
+    document.getElementById("locker").value =
+        registro.locker;
+
+    document.getElementById("area").value =
+        registro.area;
+
+    datos.splice(indice, 1);
+
+    localStorage.setItem(
+        "lockers",
+        JSON.stringify(datos)
+    );
+
+    mostrarDatos();
+
+    alert("Modifique los datos y presione Guardar.");
+}
+
+mostrarDatos();
+
+function limpiarFiltro(){
+
+    document.getElementById("filtroArea").value = "";
+
+    mostrarDatos();
+}
+
+</script>
+
+</body>
+</html>
